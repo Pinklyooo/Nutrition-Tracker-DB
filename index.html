@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>減脂營養素追蹤</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="營養追蹤" />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --primary-soft: #ecfdf5;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --blue: #3b82f6;
+      --purple: #8b5cf6;
+      --teal: #14b8a6;
+      --radius: 16px;
+      --shadow: 0 4px 16px rgba(17, 24, 39, 0.05);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 88px;
+    }
+    .app {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 14px 14px 24px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 18px;
+    }
+    .sync-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      color: #374151;
+      white-space: nowrap;
+    }
+    .sync-badge.ok { background: var(--primary-soft); color: var(--primary-dark); }
+    .sync-badge.syncing { background: #fef3c7; color: #b45309; }
+    .date-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border-radius: 14px;
+      padding: 8px 10px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+    .date-btn {
+      border: none;
+      background: var(--bg);
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .date-center {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .date-input {
+      border: none;
+      background: transparent;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      font-family: inherit;
+    }
+    .today-pill {
+      border: none;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 15px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .sub-tag {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .hero-kcal {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .ring {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      position: relative;
+    }
+    .ring-inner {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      line-height: 1.1;
+    }
+    .ring-inner span {
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .kcal-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      flex: 1;
+    }
+    .stat-box {
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 8px;
+    }
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .stat-val {
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .macro-row {
+      margin-bottom: 10px;
+    }
+    .macro-row:last-child { margin-bottom: 0; }
+    .macro-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      margin-bottom: 4px;
+    }
+    .macro-name { font-weight: 700; }
+    .macro-num { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .bar-bg {
+      height: 8px;
+      background: #eef2f6;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .meal-group {
+      margin-bottom: 12px;
+    }
+    .meal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .meal-title {
+      font-weight: 800;
+      font-size: 14.5px;
+    }
+    .meal-sum {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .food-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 0;
+      border-top: 1px solid var(--line);
+    }
+    .food-item:first-of-type { border-top: none; padding-top: 2px; }
+    .food-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 3px;
+      line-height: 1.35;
+    }
+    .food-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .del-btn {
+      border: none;
+      background: #fee2e2;
+      color: #b91c1c;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .form-full { grid-column: 1 / -1; }
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #374151;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 11px;
+      border: 1px solid #d1d5db;
+      border-radius: 11px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+    textarea { min-height: 92px; resize: vertical; font-size: 12px; }
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+    .btn-primary:active { background: var(--primary-dark); }
+    .btn-soft { background: var(--bg); color: var(--text); }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      text-align: center;
+    }
+    .cal-dow {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      padding-bottom: 4px;
+    }
+    .cal-day {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 6px 2px;
+      min-height: 52px;
+      background: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .cal-day.empty { border: none; background: transparent; cursor: default; }
+    .cal-day.active { border: 2px solid var(--primary); background: var(--primary-soft); }
+    .cal-num { font-size: 12px; font-weight: 800; }
+    .cal-kcal { font-size: 10px; color: var(--muted); }
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: transparent;
+    }
+    .dot.ok { background: var(--primary); }
+    .dot.over { background: var(--warn); }
+    .dot.low { background: var(--blue); }
+    .trend-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .trend-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .trend-date { width: 46px; font-weight: 700; flex-shrink: 0; }
+    .trend-bar-wrap {
+      flex: 1;
+      height: 10px;
+      background: #eef2f6;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .trend-bar { height: 100%; background: var(--primary); border-radius: 999px; }
+    .trend-bar.over { background: var(--warn); }
+    .trend-val { width: 68px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      padding: 4px 10px;
+      border-radius: 10px;
+    }
+    .nav-btn.active {
+      color: var(--primary-dark);
+      background: var(--primary-soft);
+    }
+    .nav-icon { font-size: 17px; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; }
+    .empty-tip {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 20px 10px;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">🥗 減脂營養素追蹤</div>
+      <div id="syncBadge" class="sync-badge">本機模式</div>
+    </div>
+
+    <div class="date-bar">
+      <button class="date-btn" id="prevDay" aria-label="前一天">‹</button>
+      <div class="date-center">
+        <input type="date" id="datePicker" class="date-input" />
+        <button class="today-pill" id="todayBtn">今天</button>
+      </div>
+      <button class="date-btn" id="nextDay" aria-label="後一天">›</button>
+    </div>
+
+    <!-- 明細頁 -->
+    <section id="page-today" class="page active">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title" id="summaryTitle">今日攝取總覽</div>
+          <div class="sub-tag">目標體重 55 kg</div>
+        </div>
+        <div class="hero-kcal">
+          <div class="ring" id="kcalRing">
+            <div class="ring-inner">
+              <div id="kcalPct">0%</div>
+              <span>熱量</span>
+            </div>
+          </div>
+          <div class="kcal-stats">
+            <div class="stat-box">
+              <div class="stat-label">已攝取</div>
+              <div class="stat-val" id="kcalUsed">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">目標</div>
+              <div class="stat-val" id="kcalGoal">1,450</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label" id="kcalRemLabel">剩餘</div>
+              <div class="stat-val" id="kcalRem">1,450</div>
+            </div>
+          </div>
+        </div>
+        <div id="macroBars"></div>
+      </div>
+
+      <div id="mealSections"></div>
+    </section>
+
+    <!-- 日曆頁 -->
+    <section id="page-calendar" class="page">
+      <div class="card">
+        <div class="card-head">
+          <button class="date-btn" id="prevMonth">‹</button>
+          <div class="card-title" id="calMonthTitle">2026 年 12 月</div>
+          <button class="date-btn" id="nextMonth">›</button>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div style="display:flex;gap:12px;justify-content:center;margin-top:10px;font-size:11px;color:var(--muted);">
+          <span>🟢 達標 (85–105%)</span>
+          <span>🟡 超出 (&gt;105%)</span>
+          <span>🔵 未滿 (&lt;85%)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 新增頁 -->
+    <section id="page-add" class="page">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">快速帶入常用食材</div>
+          <div class="sub-tag">點一下自動填表</div>
+        </div>
+        <div class="quick-chips" id="quickChips"></div>
+
+        <div class="card-head" style="margin-top:6px;">
+          <div class="card-title">新增飲食項目</div>
+          <div class="sub-tag" id="addDateTag">2026-12-29</div>
+        </div>
+        <form id="addForm" class="form-grid">
+          <label class="field">
+            餐別
+            <select id="fMeal">
+              <option value="早餐">早餐</option>
+              <option value="上午點心">上午點心</option>
+              <option value="午餐">午餐</option>
+              <option value="下午點心">下午點心</option>
+              <option value="晚餐" selected>晚餐</option>
+              <option value="運動後補給／宵夜">運動後補給／宵夜</option>
+            </select>
+          </label>
+          <label class="field">
+            熱量 (kcal)
+            <input type="number" step="0.1" id="fKcal" required placeholder="例如 140" />
+          </label>
+          <label class="field form-full">
+            品項名稱與份量
+            <input type="text" id="fName" required placeholder="例如：即食雞胸肉 100g" />
+          </label>
+          <label class="field">
+            蛋白質 (g)
+            <input type="number" step="0.1" id="fP" value="0" />
+          </label>
+          <label class="field">
+            碳水化合物 (g)
+            <input type="number" step="0.1" id="fC" value="0" />
+          </label>
+          <label class="field">
+            脂肪 (g)
+            <input type="number" step="0.1" id="fF" value="0" />
+          </label>
+          <label class="field">
+            膳食纖維 (g)
+            <input type="number" step="0.1" id="fFib" value="0" />
+          </label>
+          <div class="form-full">
+            <button type="submit" class="btn btn-primary">＋ 加入紀錄</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 趨勢與雲端同步頁 -->
+    <section id="page-stats" class="page">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">近期每日熱量趨勢</div>
+          <div class="sub-tag" id="avgStats">平均 -- kcal</div>
+        </div>
+        <div class="trend-list" id="trendList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">每日營養目標設定</div>
+          <div class="sub-tag">目標 55 kg</div>
+        </div>
+        <form id="goalForm" class="form-grid">
+          <label class="field">熱量 (kcal)<input type="number" id="gKcal" /></label>
+          <label class="field">蛋白質 (g)<input type="number" id="gP" /></label>
+          <label class="field">碳水 (g)<input type="number" id="gC" /></label>
+          <label class="field">脂肪 (g)<input type="number" id="gF" /></label>
+          <label class="field form-full">膳食纖維 (g)<input type="number" id="gFib" /></label>
+          <div class="form-full">
+            <button type="submit" class="btn btn-primary">儲存目標</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Google Sheets 雲端同步</div>
+          <div class="sub-tag">Apps Script Web App</div>
+        </div>
+        <label class="field" style="margin-bottom:10px;">
+          Apps Script 網址（貼上後自動啟用雙向同步）
+          <input type="url" id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+        </label>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="saveApiBtn" style="flex:1;">儲存網址並同步</button>
+          <button type="button" class="btn btn-soft" id="pushAllBtn">整批上傳至 Sheets</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">JSON 備份與還原</div>
+          <div class="sub-tag">離線雙保險</div>
+        </div>
+        <div class="btn-row" style="margin-bottom:10px;">
+          <button type="button" class="btn btn-soft" id="exportBtn" style="flex:1;">📤 複製全部備份碼</button>
+          <button type="button" class="btn btn-soft" id="resetSeedBtn">還原 12/21–12/29 預設資料</button>
+        </div>
+        <textarea id="jsonBox" placeholder="貼上備份 JSON 後按下方匯入..."></textarea>
+        <button type="button" class="btn btn-primary" id="importBtn" style="margin-top:8px;">📥 匯入並覆蓋紀錄</button>
+      </div>
+    </section>
+  </div>
+
+  <nav class="nav">
+    <button class="nav-btn active" data-tab="today"><span class="nav-icon">📋</span>明細</button>
+    <button class="nav-btn" data-tab="calendar"><span class="nav-icon">📅</span>日曆</button>
+    <button class="nav-btn" data-tab="add"><span class="nav-icon">➕</span>新增</button>
+    <button class="nav-btn" data-tab="stats"><span class="nav-icon">📊</span>趨勢/同步</button>
+  </nav>
+
+  <script>
+    // 若想直接寫死 Apps Script 網址，可填在下方單引號內；也可在網頁「趨勢/同步」分頁貼上儲存
+    const DEFAULT_API_URL = '';
+    const STORAGE_KEY = 'nutrition_tracker_v3_20261229';
+    const API_KEY = 'nutrition_tracker_api_url';
+
+    const DEFAULT_GOALS = { kcal: 1450, p: 115, c: 145, f: 45, fib: 25 };
+
+    const SEED_LOGS = {
+      "2026-12-21": [
+        { id: 2026122101, meal: "早餐", name: "TRYALL 濃縮乳清蛋白 (25g)", kcal: 110, p: 18, c: 4.9, f: 2, fib: 0 },
+        { id: 2026122102, meal: "早餐", name: "Plants B 美日肌酸 (7g)", kcal: 4, p: 0, c: 1, f: 0, fib: 0 },
+        { id: 2026122103, meal: "上午點心", name: "雙份義式濃縮咖啡 (60ml)", kcal: 10, p: 0.5, c: 1, f: 0.2, fib: 0 },
+        { id: 2026122104, meal: "上午點心", name: "福樂超能蛋白低脂保久乳 (200ml)", kcal: 92.6, p: 10.4, c: 11.4, f: 0.6, fib: 0 },
+        { id: 2026122105, meal: "午餐", name: "甜玉米 4 節 (可食約 150g)", kcal: 160, p: 5, c: 35, f: 1.8, fib: 4.2 },
+        { id: 2026122106, meal: "午餐", name: "水煮蛋 2 顆 (約 110g)", kcal: 150, p: 13, c: 1.2, f: 10, fib: 0 },
+        { id: 2026122107, meal: "午餐", name: "杏鮑菇 + 綠豆芽 (約 75g)", kcal: 25, p: 1.8, c: 4.5, f: 0.2, fib: 2.1 },
+        { id: 2026122108, meal: "午餐", name: "調味料：苦茶油 5ml + 醬油 5ml", kcal: 50, p: 0.5, c: 0.8, f: 5, fib: 0 },
+        { id: 2026122109, meal: "下午點心", name: "烤地瓜 (120g)", kcal: 145, p: 1.8, c: 34, f: 0.2, fib: 3.0 },
+        { id: 2026122110, meal: "下午點心", name: "六甲田莊原味優格 (120g)", kcal: 75.5, p: 3.6, c: 4.5, f: 4.8, fib: 0 },
+        { id: 2026122111, meal: "晚餐", name: "中華非基因改造火鍋豆腐 (300g)", kcal: 195, p: 16.8, c: 8.1, f: 10.5, fib: 1.5 },
+        { id: 2026122112, meal: "晚餐", name: "水煮鮪魚罐頭 (半罐 / 約 80g)", kcal: 75, p: 14, c: 0.5, f: 1.5, fib: 0 },
+        { id: 2026122113, meal: "晚餐", name: "杏鮑菇 + 水蓮與綠豆芽 (220g)", kcal: 52, p: 3.2, c: 9.5, f: 0.4, fib: 5.2 },
+        { id: 2026122114, meal: "晚餐", name: "調味料：苦茶油 5ml + 醬油 5ml", kcal: 50, p: 0.5, c: 0.8, f: 5, fib: 0 },
+        { id: 2026122115, meal: "晚餐", name: "光泉大醇豆 5.5 無加糖濃豆漿 (200ml)", kcal: 112, p: 11, c: 6, f: 5, fib: 2.0 },
+        { id: 2026122116, meal: "晚餐", name: "台灣柳丁 1 顆 (果肉約 125g)", kcal: 55, p: 1, c: 13.5, f: 0.1, fib: 2.4 }
+      ],
+      "2026-12-22": [
+        { id: 2026122201, meal: "早餐", name: "TRYALL 濃縮乳清蛋白 (25g)", kcal: 110, p: 18, c: 4.9, f: 2, fib: 0 },
+        { id: 2026122202, meal: "早餐", name: "Plants B 美日肌酸 (7g)", kcal: 4, p: 0, c: 1, f: 0, fib: 0 },
+        { id: 2026122203, meal: "早餐", name: "日安嚴選 陽光系燕麥片 (32g)", kcal: 118, p: 3.8, c: 21.5, f: 2.1, fib: 3.0 },
+        { id: 2026122204, meal: "上午點心", name: "雙份義式濃縮咖啡 (60ml)", kcal: 10, p: 0.5, c: 1, f: 0.2, fib: 0 },
+        { id: 2026122205, meal: "午餐", name: "豆芽菜、水蓮、高麗菜與杏鮑菇 (200g)", kcal: 55, p: 3.5, c: 10.5, f: 0.4, fib: 4.6 },
+        { id: 2026122206, meal: "午餐", name: "水煮蛋 2 顆 (約 110g)", kcal: 150, p: 13, c: 1.2, f: 10, fib: 0 },
+        { id: 2026122207, meal: "午餐", name: "小黃瓜切丁 (80g)", kcal: 12, p: 0.6, c: 2.4, f: 0.1, fib: 1.0 },
+        { id: 2026122208, meal: "午餐", name: "熟黑豆 (約 15g)", kcal: 20, p: 1.8, c: 2.5, f: 0.4, fib: 1.2 },
+        { id: 2026122209, meal: "午餐", name: "調味料：苦茶油 5ml + 醬油 5ml", kcal: 50, p: 0.5, c: 0.8, f: 5, fib: 0 }
+      ],
+      "2026-12-23": [
+        { id: 2026122301, meal: "早餐", name: "超商剝皮辣椒雞湯 (約 320g)", kcal: 140, p: 15, c: 6, f: 6, fib: 1.0 },
+        { id: 2026122302, meal: "早餐", name: "超商茶葉蛋 (2 顆 / 110g)", kcal: 150, p: 14, c: 1.6, f: 10, fib: 0 },
+        { id: 2026122303, meal: "早餐", name: "福樂超能蛋白低脂牛乳 (200ml)", kcal: 92.6, p: 10.4, c: 11.4, f: 0.6, fib: 0 },
+        { id: 2026122304, meal: "上午點心", name: "紅豆湯 (250ml) + 湯圓 3 顆", kcal: 350, p: 6.5, c: 64, f: 7, fib: 4.0 },
+        { id: 2026122305, meal: "午餐", name: "鹽水雞蔬菜三份：花椰菜、鮮香菇、秋葵 (260g)", kcal: 78, p: 5.8, c: 14.5, f: 0.7, fib: 7.8 },
+        { id: 2026122306, meal: "午餐", name: "鹽水雞調味料 + 辣油約 5ml", kcal: 50, p: 0.5, c: 1.5, f: 4.5, fib: 0.2 },
+        { id: 2026122307, meal: "下午點心", name: "六甲田莊原味優格 (150g)", kcal: 94.4, p: 4.5, c: 5.6, f: 6, fib: 0 },
+        { id: 2026122308, meal: "晚餐", name: "中華火鍋豆腐 (300g)", kcal: 195, p: 16.8, c: 8.1, f: 10.5, fib: 1.5 },
+        { id: 2026122309, meal: "晚餐", name: "水煮鮪魚罐頭 (80g)", kcal: 75, p: 14, c: 0.5, f: 1.5, fib: 0 },
+        { id: 2026122310, meal: "晚餐", name: "蔬菜三樣：杏鮑菇 50g + 玉米筍 50g + 空心菜 80g", kcal: 47, p: 3, c: 8.5, f: 0.3, fib: 3.4 },
+        { id: 2026122311, meal: "晚餐", name: "調味料：醬油膏 / 醬油淋醬 (15ml)", kcal: 35, p: 3.5, c: 1.3, f: 0.5, fib: 0 },
+        { id: 2026122312, meal: "晚餐", name: "光泉大醇豆 5.5 無加糖濃豆漿 (200ml)", kcal: 112, p: 11, c: 6, f: 5, fib: 2.0 },
+        { id: 2026122313, meal: "晚餐", name: "台灣橘子 1 顆 (果肉約 125g)", kcal: 55, p: 1, c: 13.5, f: 0.1, fib: 2.4 }
+      ],
+      "2026-12-24": [
+        { id: 2026122401, meal: "早餐", name: "TRYALL 濃縮乳清蛋白 (25g)", kcal: 110, p: 18, c: 4.9, f: 2, fib: 0 },
+        { id: 2026122402, meal: "早餐", name: "Plants B 美日肌酸 (7g)", kcal: 4, p: 0, c: 1, f: 0, fib: 0 },
+        { id: 2026122403, meal: "午餐", name: "水煮鮪魚罐頭 (80g)", kcal: 75, p: 14, c: 0.5, f: 1.5, fib: 0 },
+        { id: 2026122404, meal: "午餐", name: "水煮蛋 2 顆 (110g)", kcal: 150, p: 13, c: 1.2, f: 10, fib: 0 },
+        { id: 2026122405, meal: "午餐", name: "蔬菜四樣：玉米筍、杏鮑菇、空心菜、小黃瓜 (280g)", kcal: 61, p: 3.5, c: 11, f: 0.4, fib: 4.7 },
+        { id: 2026122406, meal: "午餐", name: "新鮮藍莓 (125g)", kcal: 71, p: 0.9, c: 16.5, f: 0.4, fib: 3.0 },
+        { id: 2026122407, meal: "下午點心", name: "PAUL 法式長笛麵包夾起司火腿 (半份 / 約 115g)", kcal: 335, p: 15.5, c: 38, f: 12.5, fib: 2.5 },
+        { id: 2026122408, meal: "下午點心", name: "季緣 杉林溪・貴妃烏龍 (L / 1分糖)", kcal: 41, p: 0, c: 10, f: 0, fib: 0 },
+        { id: 2026122409, meal: "下午點心", name: "帶皮薯塊／厚切捲捲薯條 (約 115g)", kcal: 360, p: 3.5, c: 39, f: 18, fib: 3.2 },
+        { id: 2026122410, meal: "下午點心", name: "番茄醬沾食 (15g)", kcal: 18, p: 0.2, c: 4.2, f: 0, fib: 0.2 },
+        { id: 2026122411, meal: "下午點心", name: "韓式醃白蘿蔔塊 (45g)", kcal: 12, p: 0.3, c: 2.8, f: 0, fib: 0.6 },
+        { id: 2026122412, meal: "晚餐", name: "美味堂 輕食沙拉胸 (100g)", kcal: 115, p: 23, c: 1, f: 2.2, fib: 0 },
+        { id: 2026122413, meal: "晚餐", name: "大漢 傳統板豆腐 (半盒 / 200g)", kcal: 158.8, p: 16, c: 8.4, f: 6.8, fib: 1.2 },
+        { id: 2026122414, meal: "晚餐", name: "蔬菜三樣：空心菜 150g + 杏鮑菇 40g + 番茄 70g", kcal: 52, p: 3.4, c: 10, f: 1, fib: 4.7 }
+      ],
+      "2026-12-25": [
+        { id: 2026122501, meal: "早餐", name: "好市多無脂希臘優格 Kirkland (150g)", kcal: 88, p: 15.5, c: 5.9, f: 0, fib: 0 },
+        { id: 2026122502, meal: "早餐", name: "冷凍藍莓 (50g)", kcal: 29, p: 0.4, c: 7.3, f: 0.2, fib: 1.2 },
+        { id: 2026122503, meal: "早餐", name: "香蕉 (中型 1 根 / 110g)", kcal: 98, p: 1.2, c: 25.1, f: 0.3, fib: 2.8 },
+        { id: 2026122504, meal: "午餐", name: "蔬菜四樣煮湯：玉米筍、杏鮑菇、番茄、高麗菜 (287g)", kcal: 58, p: 3.1, c: 12, f: 0.4, fib: 4.6 },
+        { id: 2026122505, meal: "午餐", name: "雞蛋 2 顆 (110g)", kcal: 150, p: 13, c: 1.2, f: 10, fib: 0 },
+        { id: 2026122506, meal: "午餐", name: "大漢 傳統板豆腐 (半盒 / 200g)", kcal: 158.8, p: 16, c: 8.4, f: 6.8, fib: 1.2 },
+        { id: 2026122507, meal: "午餐", name: "國產黑胡椒毛豆莢 (100g)", kcal: 146.8, p: 12.8, c: 14, f: 4.4, fib: 2.9 },
+        { id: 2026122508, meal: "下午點心", name: "PAUL 迷你杏仁可頌 (1 個 / 50g)", kcal: 230, p: 4.5, c: 22, f: 13.5, fib: 1.2 },
+        { id: 2026122509, meal: "下午點心", name: "PAUL 草莓千層派 (半個 / 65g)", kcal: 215, p: 2.2, c: 20.5, f: 13.5, fib: 0.5 },
+        { id: 2026122510, meal: "下午點心", name: "PAUL 檸檬糖霜蛋糕 (半片 / 38g)", kcal: 142.5, p: 1.8, c: 16, f: 5, fib: 0.3 },
+        { id: 2026122511, meal: "晚餐", name: "公館粉漿蛋餅 (1/4 片 / 約 150g)", kcal: 220, p: 7, c: 29, f: 8, fib: 1.2 },
+        { id: 2026122512, meal: "晚餐", name: "芭樂 (100g)", kcal: 38, p: 0.8, c: 9.5, f: 0.1, fib: 3.3 },
+        { id: 2026122513, meal: "晚餐", name: "21Plus 椒麻雞胸 (100g)", kcal: 117, p: 23.6, c: 1.6, f: 1.8, fib: 0 },
+        { id: 2026122514, meal: "晚餐", name: "光泉 生乳豆漿 (375ml)", kcal: 158.6, p: 13.9, c: 6.4, f: 8.6, fib: 2.0 }
+      ],
+      "2026-12-26": [
+        { id: 2026122601, meal: "早餐", name: "好市多無脂希臘優格 Kirkland (150g)", kcal: 88, p: 15.5, c: 5.9, f: 0, fib: 0 },
+        { id: 2026122602, meal: "早餐", name: "冷凍藍莓 (50g)", kcal: 29, p: 0.4, c: 7.3, f: 0.2, fib: 1.2 },
+        { id: 2026122603, meal: "早餐", name: "香蕉 (100g)", kcal: 89, p: 1.1, c: 22.8, f: 0.3, fib: 2.6 },
+        { id: 2026122604, meal: "午餐", name: "帶殼白蝦 (帶殼 220g / 去殼約 115g)", kcal: 102, p: 22, c: 0.2, f: 1.1, fib: 0 },
+        { id: 2026122605, meal: "午餐", name: "凍豆腐 (100g)", kcal: 122, p: 9.5, c: 3.2, f: 6.2, fib: 1.5 },
+        { id: 2026122606, meal: "午餐", name: "蔬菜三樣：高麗菜 120g + 玉米筍 50g + 番茄 70g", kcal: 51, p: 2.6, c: 10.5, f: 0.3, fib: 4.3 },
+        { id: 2026122607, meal: "下午點心", name: "PAUL 迷你巧克力可頌 (1 個 / 32g)", kcal: 152.5, p: 3.5, c: 16.5, f: 8.5, fib: 0.8 },
+        { id: 2026122608, meal: "下午點心", name: "PAUL 檸檬糖霜蛋糕 (半片 / 38g)", kcal: 142.5, p: 1.8, c: 16, f: 5, fib: 0.3 },
+        { id: 2026122609, meal: "下午點心", name: "PAUL 草莓千層派 (半個 / 65g)", kcal: 215, p: 2.2, c: 20.5, f: 13.5, fib: 0.5 },
+        { id: 2026122610, meal: "晚餐", name: "超商即食雞胸肉 (100g)", kcal: 120, p: 23.5, c: 2, f: 2.2, fib: 0 },
+        { id: 2026122611, meal: "晚餐", name: "超商無加糖高纖豆漿 (400ml)", kcal: 165, p: 14.1, c: 8.4, f: 5.6, fib: 5.4 },
+        { id: 2026122612, meal: "晚餐", name: "超商茶葉蛋 (2 顆 / 105g)", kcal: 150, p: 14, c: 1.6, f: 10, fib: 0 }
+      ],
+      "2026-12-27": [
+        { id: 2026122701, meal: "午餐", name: "瘦羊肉塊 (煮熟淨重 150g)", kcal: 245, p: 42, c: 0, f: 8, fib: 0 },
+        { id: 2026122702, meal: "午餐", name: "凍豆腐 (煮後重 135g)", kcal: 165, p: 12.5, c: 4.2, f: 8.5, fib: 1.8 },
+        { id: 2026122703, meal: "午餐", name: "福州丸 (2 顆 / 80g)", kcal: 175, p: 8, c: 12, f: 10.5, fib: 0.4 },
+        { id: 2026122704, meal: "午餐", name: "小雞蛋 (2 顆 / 90g)", kcal: 125, p: 11, c: 1, f: 8.5, fib: 0 },
+        { id: 2026122705, meal: "午餐", name: "炸豆皮 (濕重 50g)", kcal: 110, p: 5.6, c: 2.5, f: 8.2, fib: 0.6 },
+        { id: 2026122706, meal: "午餐", name: "帶梗甜玉米 (帶梗 140g / 玉米粒約 78g)", kcal: 75, p: 2.2, c: 17.5, f: 0.7, fib: 2.0 },
+        { id: 2026122707, meal: "午餐", name: "蔬菜三樣：金針菇 66g + 玉米筍 30g + 高麗菜 117g", kcal: 48, p: 2.5, c: 9.2, f: 0.3, fib: 5.4 },
+        { id: 2026122708, meal: "午餐", name: "麻辣湯底吸附油脂 (約 7g 油)", kcal: 65, p: 0, c: 1, f: 7.2, fib: 0 },
+        { id: 2026122709, meal: "下午點心", name: "可口可樂纖維＋ (600ml)", kcal: 22, p: 0, c: 11.4, f: 0, fib: 11.4 },
+        { id: 2026122710, meal: "下午點心", name: "Dan-D Pak 加州無籽梅乾 (2 顆 / 20g)", kcal: 49.5, p: 0.5, c: 12.6, f: 0, fib: 1.6 },
+        { id: 2026122711, meal: "下午點心", name: "韓國麝香葡萄 (12 顆 / 200g)", kcal: 138, p: 1.2, c: 34, f: 0.2, fib: 1.8 },
+        { id: 2026122712, meal: "晚餐", name: "瘦羊肉塊 (煮熟淨重 50g)", kcal: 82, p: 14, c: 0, f: 2.7, fib: 0 },
+        { id: 2026122713, meal: "晚餐", name: "白蝦仁 (去殼淨重 50g)", kcal: 45, p: 9.6, c: 0.1, f: 0.5, fib: 0 },
+        { id: 2026122714, meal: "晚餐", name: "高麗菜 (50g)", kcal: 12, p: 0.6, c: 2.2, f: 0.1, fib: 1.3 },
+        { id: 2026122715, meal: "晚餐", name: "肉丸／福州丸 (1 顆 / 40g)", kcal: 88, p: 4, c: 6, f: 5.3, fib: 0.2 }
+      ],
+      "2026-12-28": [
+        { id: 2026122801, meal: "早餐", name: "蛋白粉 (1 份 / 約 30g)", kcal: 120, p: 20, c: 3, f: 1.5, fib: 0 },
+        { id: 2026122802, meal: "早餐", name: "奇亞籽 (10g)", kcal: 48.5, p: 1.7, c: 4.2, f: 3.1, fib: 3.4 },
+        { id: 2026122803, meal: "午餐", name: "鹽水雞蔬菜四樣：龍鬚菜、秋葵、黑木耳、花椰菜 (284g)", kcal: 85, p: 6.1, c: 16, f: 0.7, fib: 8.5 },
+        { id: 2026122804, meal: "午餐", name: "鹽水雞調味料 + 辣油約 5ml", kcal: 50, p: 0.5, c: 1.5, f: 4.5, fib: 0.2 },
+        { id: 2026122805, meal: "午餐", name: "野人舒食 義式香草雞胸 (180g)", kcal: 234, p: 42.3, c: 2.1, f: 5.5, fib: 0 },
+        { id: 2026122806, meal: "下午點心", name: "橘子 (果肉約 120g)", kcal: 56, p: 1, c: 14, f: 0.1, fib: 2.2 },
+        { id: 2026122807, meal: "下午點心", name: "蘋果 (可食重約 175g)", kcal: 91, p: 0.5, c: 24, f: 0.3, fib: 4.2 },
+        { id: 2026122808, meal: "下午點心", name: "大番茄 (100g)", kcal: 18, p: 0.7, c: 3.8, f: 0.2, fib: 1.8 },
+        { id: 2026122809, meal: "下午點心", name: "麝香葡萄 (2 顆 / 25g)", kcal: 17.5, p: 0.1, c: 4.2, f: 0.1, fib: 0.2 },
+        { id: 2026122810, meal: "下午點心", name: "濃縮咖啡 + 福樂超能蛋白牛乳無加糖 (200ml)", kcal: 95.6, p: 10.7, c: 11.9, f: 0.6, fib: 0 },
+        { id: 2026122811, meal: "下午點心", name: "德芙絲滑牛奶巧克力 (26.65g)", kcal: 148.8, p: 1.8, c: 15.6, f: 8.8, fib: 0.5 },
+        { id: 2026122812, meal: "晚餐", name: "大漢非基改雞蛋豆腐 (300g)", kcal: 202.8, p: 22.2, c: 4.2, f: 10.8, fib: 0.6 },
+        { id: 2026122813, meal: "晚餐", name: "高麗菜 60g + 金針菇 80g + 美生菜 65g", kcal: 43, p: 2.1, c: 7.2, f: 0.4, fib: 3.6 },
+        { id: 2026122814, meal: "運動後補給／宵夜", name: "大醇豆無加糖 5.5 濃豆漿 (300ml)", kcal: 151.2, p: 16.2, c: 6, f: 7.5, fib: 1.8 }
+      ],
+      "2026-12-29": [
+        { id: 2026122901, meal: "早餐", name: "蛋白粉 (35g / 約 1.17 份)", kcal: 140, p: 23.3, c: 3.5, f: 1.8, fib: 0 },
+        { id: 2026122902, meal: "早餐", name: "奇亞籽 (10g)", kcal: 48.5, p: 1.7, c: 4.2, f: 3.1, fib: 3.4 },
+        { id: 2026122903, meal: "上午點心", name: "佳賓餅家 草莓牛軋餅 (1 顆 / 10g)", kcal: 48, p: 0.7, c: 6.3, f: 2.2, fib: 0.2 },
+        { id: 2026122904, meal: "上午點心", name: "德芙絲滑牛奶巧克力 (16g)", kcal: 89.3, p: 1.1, c: 9.4, f: 5.3, fib: 0.3 },
+        { id: 2026122905, meal: "上午點心", name: "雙份義式濃縮咖啡 (60ml)", kcal: 10, p: 0.5, c: 1, f: 0.2, fib: 0 },
+        { id: 2026122906, meal: "午餐", name: "蔬菜五樣：高麗菜、金針菇、美生菜、小黃瓜、番茄 (385g)", kcal: 72, p: 3, c: 13, f: 0.5, fib: 5.8 },
+        { id: 2026122907, meal: "午餐", name: "水煮雞蛋 (2 顆偏小 / 90g)", kcal: 125, p: 11, c: 1, f: 8.5, fib: 0 },
+        { id: 2026122908, meal: "午餐", name: "調味料：醬油 5ml + 苦茶油 5g", kcal: 49, p: 0, c: 0, f: 4.6, fib: 0 },
+        { id: 2026122909, meal: "下午點心", name: "六甲田莊原味優格 (180g)", kcal: 113.3, p: 5.4, c: 6.8, f: 7.2, fib: 0 },
+        { id: 2026122910, meal: "下午點心", name: "新鮮藍莓 (68g)", kcal: 38.8, p: 0.5, c: 9.9, f: 0.2, fib: 1.6 },
+        { id: 2026122911, meal: "下午點心", name: "聖女小番茄 (100g)", kcal: 32, p: 0.9, c: 6.8, f: 0.2, fib: 1.9 },
+        { id: 2026122912, meal: "下午點心", name: "麝香葡萄 (125g)", kcal: 86, p: 0.8, c: 21.3, f: 0.1, fib: 1.1 }
+      ]
+    };
+
+    const QUICK_FOODS = [
+      { meal: "早餐", name: "蛋白粉 (35g)", kcal: 140, p: 23.3, c: 3.5, f: 1.8, fib: 0 },
+      { meal: "早餐", name: "奇亞籽 (10g)", kcal: 48.5, p: 1.7, c: 4.2, f: 3.1, fib: 3.4 },
+      { meal: "上午點心", name: "雙份義式濃縮咖啡 (60ml)", kcal: 10, p: 0.5, c: 1, f: 0.2, fib: 0 },
+      { meal: "午餐", name: "水煮雞蛋 2 顆 (90g)", kcal: 125, p: 11, c: 1, f: 8.5, fib: 0 },
+      { meal: "午餐", name: "野人舒食 義式香草雞胸 (180g)", kcal: 234, p: 42.3, c: 2.1, f: 5.5, fib: 0 },
+      { meal: "下午點心", name: "六甲田莊原味優格 (180g)", kcal: 113.3, p: 5.4, c: 6.8, f: 7.2, fib: 0 },
+      { meal: "晚餐", name: "美味堂 輕食沙拉胸 (100g)", kcal: 115, p: 23, c: 1, f: 2.2, fib: 0 },
+      { meal: "晚餐", name: "大漢 傳統板豆腐 (半盒 / 200g)", kcal: 158.8, p: 16, c: 8.4, f: 6.8, fib: 1.2 },
+      { meal: "運動後補給／宵夜", name: "大醇豆無加糖 5.5 濃豆漿 (300ml)", kcal: 151.2, p: 16.2, c: 6, f: 7.5, fib: 1.8 }
+    ];
+
+    const MEAL_ORDER = ["早餐", "上午點心", "午餐", "下午點心", "晚餐", "運動後補給／宵夜"];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            goals: { ...DEFAULT_GOALS, ...(parsed.goals || {}) },
+            logs: { ...SEED_LOGS, ...(parsed.logs || {}) }
+          };
+        }
+      } catch (e) {}
+      return {
+        goals: { ...DEFAULT_GOALS },
+        logs: JSON.parse(JSON.stringify(SEED_LOGS))
+      };
+    }
+
+    let state = loadState();
+    let currentDate = "2026-12-29";
+    let calYear = 2026;
+    let calMonth = 11; // 0-indexed -> December
+
+    function getApiUrl() {
+      return (localStorage.getItem(API_KEY) || DEFAULT_API_URL || '').trim();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function setSyncBadge(text, cls) {
+      const b = document.getElementById('syncBadge');
+      b.textContent = text;
+      b.className = 'sync-badge' + (cls ? ' ' + cls : '');
+    }
+
+    async function syncFromCloud() {
+      const url = getApiUrl();
+      if (!url) {
+        setSyncBadge('本機模式', '');
+        return;
+      }
+      setSyncBadge('同步中...', 'syncing');
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        const data = await res.json();
+        if (data && data.ok) {
+          if (data.logs && Object.keys(data.logs).length > 0) {
+            state.logs = { ...SEED_LOGS, ...data.logs };
+          }
+          if (data.goals) {
+            state.goals = { ...DEFAULT_GOALS, ...data.goals };
+          }
+          saveState();
+          renderAll();
+          setSyncBadge('雲端已同步', 'ok');
+        } else {
+          setSyncBadge('同步回應異常', '');
+        }
+      } catch (e) {
+        setSyncBadge('離線快取', '');
+      }
+    }
+
+    async function pushToCloud(payload) {
+      const url = getApiUrl();
+      if (!url) return;
+      setSyncBadge('寫入雲端...', 'syncing');
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        setSyncBadge('雲端已同步', 'ok');
+      } catch (e) {
+        setSyncBadge('雲端寫入失敗', '');
+        showToast('雲端寫入失敗，已暫存本機');
+      }
+    }
+
+    function shiftDate(dateStr, delta) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d + delta);
+      const yy = dt.getFullYear();
+      const mm = String(dt.getMonth() + 1).padStart(2, '0');
+      const dd = String(dt.getDate()).padStart(2, '0');
+      return `${yy}-${mm}-${dd}`;
+    }
+
+    function sumDay(items) {
+      return (items || []).reduce((acc, it) => {
+        acc.kcal += Number(it.kcal) || 0;
+        acc.p += Number(it.p) || 0;
+        acc.c += Number(it.c) || 0;
+        acc.f += Number(it.f) || 0;
+        acc.fib += Number(it.fib) || 0;
+        return acc;
+      }, { kcal: 0, p: 0, c: 0, f: 0, fib: 0 });
+    }
+
+    function fmt(n) {
+      return (Math.round(n * 10) / 10).toLocaleString('en-US');
+    }
+
+    function renderToday() {
+      document.getElementById('datePicker').value = currentDate;
+      document.getElementById('addDateTag').textContent = currentDate;
+      document.getElementById('summaryTitle').textContent = `${currentDate.slice(5).replace('-', '/')} 攝取總覽`;
+
+      const items = state.logs[currentDate] || [];
+      const tot = sumDay(items);
+      const g = state.goals;
+
+      const pct = g.kcal > 0 ? Math.round((tot.kcal / g.kcal) * 100) : 0;
+      const deg = Math.min(pct, 100) * 3.6;
+      const ringColor = pct > 105 ? '#f59e0b' : '#10b981';
+      document.getElementById('kcalRing').style.background = `conic-gradient(${ringColor} ${deg}deg, #e5e7eb ${deg}deg)`;
+      document.getElementById('kcalPct').textContent = `${pct}%`;
+      document.getElementById('kcalUsed').textContent = fmt(tot.kcal);
+      document.getElementById('kcalGoal').textContent = fmt(g.kcal);
+
+      const diff = g.kcal - tot.kcal;
+      if (diff >= 0) {
+        document.getElementById('kcalRemLabel').textContent = '剩餘';
+        document.getElementById('kcalRem').textContent = fmt(diff);
+        document.getElementById('kcalRem').style.color = 'var(--primary-dark)';
+      } else {
+        document.getElementById('kcalRemLabel').textContent = '超出';
+        document.getElementById('kcalRem').textContent = '+' + fmt(Math.abs(diff));
+        document.getElementById('kcalRem').style.color = 'var(--warn)';
+      }
+
+      const macros = [
+        { name: '蛋白質', val: tot.p, goal: g.p, color: '#3b82f6' },
+        { name: '碳水化合物', val: tot.c, goal: g.c, color: '#10b981' },
+        { name: '脂肪', val: tot.f, goal: g.f, color: '#f59e0b' },
+        { name: '膳食纖維', val: tot.fib, goal: g.fib, color: '#8b5cf6' }
+      ];
+
+      document.getElementById('macroBars').innerHTML = macros.map(m => {
+        const mp = m.goal > 0 ? Math.round((m.val / m.goal) * 100) : 0;
+        const w = Math.min(mp, 100);
+        return `
+          <div class="macro-row">
+            <div class="macro-top">
+              <span class="macro-name">${m.name}</span>
+              <span class="macro-num">${fmt(m.val)} / ${fmt(m.goal)} g (${mp}%)</span>
+            </div>
+            <div class="bar-bg">
+              <div class="bar-fill" style="width:${w}%;background:${m.color};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const container = document.getElementById('mealSections');
+      if (items.length === 0) {
+        container.innerHTML = `<div class="card empty-tip">這天還沒有飲食紀錄，點下方「➕ 新增」開始記錄吧！</div>`;
+        return;
+      }
+
+      const extraMeals = [...new Set(items.map(i => i.meal))].filter(m => !MEAL_ORDER.includes(m));
+      const allMeals = [...MEAL_ORDER, ...extraMeals];
+
+      container.innerHTML = allMeals.map(meal => {
+        const list = items.filter(i => i.meal === meal);
+        if (!list.length) return '';
+        const ms = sumDay(list);
+        return `
+          <div class="card meal-group">
+            <div class="meal-header">
+              <div class="meal-title">${meal}</div>
+              <div class="meal-sum">${fmt(ms.kcal)} kcal · 蛋 ${fmt(ms.p)}g · 碳 ${fmt(ms.c)}g · 脂 ${fmt(ms.f)}g · 纖 ${fmt(ms.fib)}g</div>
+            </div>
+            ${list.map(it => `
+              <div class="food-item">
+                <div>
+                  <div class="food-name">${it.name}</div>
+                  <div class="food-meta">${fmt(it.kcal)} kcal｜蛋白 ${fmt(it.p)}g · 碳水 ${fmt(it.c)}g · 脂肪 ${fmt(it.f)}g · 纖維 ${fmt(it.fib)}g</div>
+                </div>
+                <button class="del-btn" onclick="deleteFood(${it.id})">刪除</button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCalendar() {
+      document.getElementById('calMonthTitle').textContent = `${calYear} 年 ${calMonth + 1} 月`;
+      const dows = ['日', '一', '二', '三', '四', '五', '六'];
+      const firstDow = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+      let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
+      for (let i = 0; i < firstDow; i++) {
+        html += `<div class="cal-day empty"></div>`;
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const items = state.logs[ds] || [];
+        const tot = sumDay(items);
+        let dotCls = '';
+        if (items.length > 0) {
+          const r = tot.kcal / (state.goals.kcal || 1450);
+          dotCls = r > 1.05 ? 'over' : (r >= 0.85 ? 'ok' : 'low');
+        }
+        const active = ds === currentDate ? 'active' : '';
+        html += `
+          <div class="cal-day ${active}" onclick="selectCalDate('${ds}')">
+            <div class="cal-num">${d}</div>
+            <div class="cal-kcal">${items.length ? Math.round(tot.kcal) : ''}</div>
+            <div class="dot ${dotCls}"></div>
+          </div>
+        `;
+      }
+      document.getElementById('calGrid').innerHTML = html;
+    }
+
+    function renderStats() {
+      const dates = Object.keys(state.logs).filter(d => (state.logs[d] || []).length > 0).sort();
+      const recent = dates.slice(-10);
+      let totalKcal = 0;
+      const rowsHtml = recent.map(d => {
+        const tot = sumDay(state.logs[d]);
+        totalKcal += tot.kcal;
+        const pct = Math.min((tot.kcal / (state.goals.kcal || 1450)) * 100, 100);
+        const over = tot.kcal > state.goals.kcal * 1.05 ? 'over' : '';
+        return `
+          <div class="trend-row">
+            <div class="trend-date">${d.slice(5).replace('-', '/')}</div>
+            <div class="trend-bar-wrap"><div class="trend-bar ${over}" style="width:${pct}%"></div></div>
+            <div class="trend-val">${Math.round(tot.kcal)} kcal</div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('trendList').innerHTML = rowsHtml || '<div class="empty-tip">尚無紀錄</div>';
+      const avg = recent.length ? Math.round(totalKcal / recent.length) : 0;
+      document.getElementById('avgStats').textContent = `近 ${recent.length} 日平均 ${avg} kcal`;
+
+      document.getElementById('gKcal').value = state.goals.kcal;
+      document.getElementById('gP').value = state.goals.p;
+      document.getElementById('gC').value = state.goals.c;
+      document.getElementById('gF').value = state.goals.f;
+      document.getElementById('gFib').value = state.goals.fib;
+      document.getElementById('apiUrlInput').value = getApiUrl();
+    }
+
+    function renderQuickChips() {
+      document.getElementById('quickChips').innerHTML = QUICK_FOODS.map((q, idx) =>
+        `<button type="button" class="chip" onclick="fillQuick(${idx})">${q.name}</button>`
+      ).join('');
+    }
+
+    function renderAll() {
+      renderToday();
+      renderCalendar();
+      renderStats();
+    }
+
+    window.selectCalDate = function(ds) {
+      currentDate = ds;
+      renderAll();
+      switchTab('today');
+    };
+
+    window.fillQuick = function(idx) {
+      const q = QUICK_FOODS[idx];
+      document.getElementById('fMeal').value = q.meal;
+      document.getElementById('fName').value = q.name;
+      document.getElementById('fKcal').value = q.kcal;
+      document.getElementById('fP').value = q.p;
+      document.getElementById('fC').value = q.c;
+      document.getElementById('fF').value = q.f;
+      document.getElementById('fFib').value = q.fib;
+      showToast('已帶入常用食材');
+    };
+
+    window.deleteFood = function(id) {
+      if (!state.logs[currentDate]) return;
+      state.logs[currentDate] = state.logs[currentDate].filter(it => it.id !== id);
+      saveState();
+      renderAll();
+      showToast('已刪除項目');
+      pushToCloud({ action: 'delete', id });
+    };
+
+    function switchTab(tab) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`page-${tab}`).classList.add('active');
+      document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add('active');
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('prevDay').addEventListener('click', () => {
+      currentDate = shiftDate(currentDate, -1);
+      const [y, m] = currentDate.split('-').map(Number);
+      calYear = y; calMonth = m - 1;
+      renderAll();
+    });
+
+    document.getElementById('nextDay').addEventListener('click', () => {
+      currentDate = shiftDate(currentDate, 1);
+      const [y, m] = currentDate.split('-').map(Number);
+      calYear = y; calMonth = m - 1;
+      renderAll();
+    });
+
+    document.getElementById('todayBtn').addEventListener('click', () => {
+      const now = new Date();
+      const yy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      currentDate = `${yy}-${mm}-${dd}`;
+      calYear = yy; calMonth = now.getMonth();
+      renderAll();
+    });
+
+    document.getElementById('datePicker').addEventListener('change', (e) => {
+      if (!e.target.value) return;
+      currentDate = e.target.value;
+      const [y, m] = currentDate.split('-').map(Number);
+      calYear = y; calMonth = m - 1;
+      renderAll();
+    });
+
+    document.getElementById('prevMonth').addEventListener('click', () => {
+      calMonth--;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      renderCalendar();
+    });
+
+    document.getElementById('nextMonth').addEventListener('click', () => {
+      calMonth++;
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendar();
+    });
+
+    document.getElementById('addForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const newItem = {
+        id: Date.now(),
+        meal: document.getElementById('fMeal').value,
+        name: document.getElementById('fName').value.trim(),
+        kcal: Number(document.getElementById('fKcal').value) || 0,
+        p: Number(document.getElementById('fP').value) || 0,
+        c: Number(document.getElementById('fC').value) || 0,
+        f: Number(document.getElementById('fF').value) || 0,
+        fib: Number(document.getElementById('fFib').value) || 0
+      };
+      if (!state.logs[currentDate]) state.logs[currentDate] = [];
+      state.logs[currentDate].push(newItem);
+      saveState();
+      renderAll();
+      e.target.reset();
+      showToast('已加入飲食紀錄');
+      switchTab('today');
+      pushToCloud({ action: 'add', date: currentDate, item: newItem });
+    });
+
+    document.getElementById('goalForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.goals = {
+        kcal: Number(document.getElementById('gKcal').value) || 1450,
+        p: Number(document.getElementById('gP').value) || 115,
+        c: Number(document.getElementById('gC').value) || 145,
+        f: Number(document.getElementById('gF').value) || 45,
+        fib: Number(document.getElementById('gFib').value) || 25
+      };
+      saveState();
+      renderAll();
+      showToast('目標已更新');
+      pushToCloud({ action: 'saveGoals', goals: state.goals });
+    });
+
+    document.getElementById('saveApiBtn').addEventListener('click', () => {
+      const val = document.getElementById('apiUrlInput').value.trim();
+      localStorage.setItem(API_KEY, val);
+      showToast(val ? '已儲存網址，開始同步' : '已切換為本機模式');
+      syncFromCloud();
+    });
+
+    document.getElementById('pushAllBtn').addEventListener('click', () => {
+      if (!getApiUrl()) {
+        showToast('請先填入 Apps Script 網址');
+        return;
+      }
+      pushToCloud({ action: 'bulkImport', logs: state.logs, goals: state.goals });
+      showToast('已將全部紀錄上傳至 Sheets');
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', async () => {
+      const txt = JSON.stringify(state, null, 2);
+      document.getElementById('jsonBox').value = txt;
+      try {
+        await navigator.clipboard.writeText(txt);
+        showToast('已複製全部備份碼');
+      } catch (e) {
+        showToast('已產生於下方文字框');
+      }
+    });
+
+    document.getElementById('importBtn').addEventListener('click', () => {
+      try {
+        const parsed = JSON.parse(document.getElementById('jsonBox').value);
+        if (!parsed.logs) throw new Error('invalid');
+        state = {
+          goals: { ...DEFAULT_GOALS, ...(parsed.goals || {}) },
+          logs: parsed.logs
+        };
+        saveState();
+        renderAll();
+        showToast('匯入成功');
+        pushToCloud({ action: 'bulkImport', logs: state.logs, goals: state.goals });
+      } catch (e) {
+        showToast('JSON 格式不正確');
+      }
+    });
+
+    document.getElementById('resetSeedBtn').addEventListener('click', () => {
+      state.logs = { ...state.logs, ...JSON.parse(JSON.stringify(SEED_LOGS)) };
+      saveState();
+      renderAll();
+      showToast('已還原 12/21–12/29 完整資料');
+    });
+
+    renderQuickChips();
+    renderAll();
+    syncFromCloud();
+  </script>
+</body>
+</html>
