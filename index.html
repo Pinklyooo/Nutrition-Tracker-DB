@@ -802,6 +802,28 @@
     ];
 
     const MEAL_ORDER = ["早餐", "上午點心", "午餐", "下午點心", "晚餐", "運動後補給／宵夜"];
+    const MEAL_ORDER = ["早餐", "上午點心", "午餐", "下午點心", "晚餐", "運動後補給／宵夜"];
+    const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
+
+    function getTodayStr() {
+      const now = new Date();
+      const yy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      return `${yy}-${mm}-${dd}`;
+    }
+
+    function getWeekday(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return WEEKDAYS[dt.getDay()] || '';
+    }
+
+    function formatDateWithWeek(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const w = getWeekday(dateStr);
+      return `${y}年${m}月${d}日 (${w})`;
+    }
 
     function loadState() {
       try {
